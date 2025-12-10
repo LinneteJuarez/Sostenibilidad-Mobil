@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emisión de CO2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #000;
+        }
+
+        #videoBackground {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 2;
+        }
+
+        .content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+
+
+        .counter {
+            color: white;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .unit {
+            color: white;
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 60px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        .legend {
+            color: white;
+            font-size: 18px;
+            font-weight: 400;
+            max-width: 90%;
+            line-height: 1.6;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .counter {
+                font-size: 36px;
+            }
+            .unit {
+                font-size: 20px;
+            }
+            .legend {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <video id="videoBackground" autoplay muted loop playsinline>
+        <source src="FondoCelular.mp4" type="video/mp4">
+    </video>
+    
+    <div class="overlay"></div>
+    
+    <div class="content">
+        <div class="counter" id="counter">0</div>
+        <div class="unit">gramos de CO2</div>
+        
+        <div class="legend" id="legend">
+            Cada segundo emites CO2 al usar tu teléfono...
+        </div>
+    </div>
+
+    <script>
+        // Emisión promedio de CO2 por segundo (0.00016g por segundo usando laptop)
+        const CO2_PER_SECOND = 0.00016;
+        
+        let seconds = 0;
+        let totalCO2 = 0;
+        
+        const counter = document.getElementById('counter');
+        const legend = document.getElementById('legend');
+        
+        // Equivalencias en diferentes momentos
+        const equivalences = [
+            { time: 10, text: "En 10 segundos emitiste la misma cantidad de CO2 que una lámpara LED de 10W funcionando 3 horas" },
+            { time: 20, text: "En 20 segundos emitiste el CO2 equivalente a cargar tu teléfono 2 veces completas" },
+            { time: 30, text: "En 30 segundos emitiste el CO2 que absorbe un árbol pequeño en 2 minutos" },
+            { time: 60, text: "En 1 minuto emitiste el CO2 equivalente a hervir agua para 3 tazas de café" },
+            { time: 300, text: "En 5 minutos emitiste el CO2 de un viaje en auto de 1 kilómetro" },
+            { time: 900, text: "En 15 minutos emitiste el CO2 equivalente a la producción de una botella de plástico" },
+            { time: 3600, text: "En 1 hora emitiste el CO2 de ver 2 horas de streaming en HD" },
+            { time: 28800, text: "En 8 horas emitiste el CO2 equivalente a un vuelo de 50 kilómetros" },
+            { time: 86400, text: "En 1 día emitiste el CO2 que 5 árboles absorben en un día completo" }
+        ];
+        
+        let currentEquivalenceIndex = 0;
+        
+        function updateCounter() {
+            seconds++;
+            totalCO2 = (seconds * CO2_PER_SECOND).toFixed(5);
+            counter.textContent = totalCO2;
+            
+            // Actualizar leyenda según el tiempo
+            if (currentEquivalenceIndex < equivalences.length && 
+                seconds >= equivalences[currentEquivalenceIndex].time) {
+                legend.textContent = equivalences[currentEquivalenceIndex].text;
+                currentEquivalenceIndex++;
+            }
+        }
+        
+        // Iniciar contador
+        setInterval(updateCounter, 1000);
+        
+        // Asegurar que el video se reproduce en móviles
+        const video = document.getElementById('videoBackground');
+        video.play().catch(e => {
+            console.log('Autoplay bloqueado, esperando interacción del usuario');
+        });
+        
+        // Intentar reproducir el video al hacer tap en la pantalla
+        document.addEventListener('click', () => {
+            video.play();
+        }, { once: true });
+    </script>
+</body>
+</html>
